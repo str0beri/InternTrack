@@ -3345,3 +3345,145 @@ button.primary-button {
     }
   }
 }
+
+// =========================================
+// ACCOUNT DEACTIVATION MODAL
+// =========================================
+
+.deactivate-modal {
+  width: 100%;
+  max-width: 500px;
+
+  .modal-student-summary {
+    margin-bottom: 22px;
+  }
+}
+
+.deactivation-warning {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+
+  p {
+    margin: 0 0 12px;
+  }
+
+  p:first-child {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  li {
+    padding-left: 3px;
+    margin-bottom: 8px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+// =========================================
+// DEACTIVATION ERROR
+// =========================================
+
+.deactivation-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  margin-top: 20px;
+  padding: 12px 14px;
+
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+
+  color: #b91c1c;
+  font-size: 12px;
+  line-height: 1.6;
+
+  ion-icon {
+    flex-shrink: 0;
+    font-size: 18px;
+    margin-top: 1px;
+  }
+}
+
+// =========================================
+// CONFIRM DEACTIVATION BUTTON
+// =========================================
+
+.button.confirm-deactivate-button {
+  min-height: 40px;
+
+  background: #b91c1c;
+  border: 1px solid #b91c1c;
+  color: #ffffff;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: #991b1b;
+    border-color: #991b1b;
+    color: #ffffff;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #fecaca;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .button-spinner {
+    border-color: rgba(255, 255, 255, 0.35);
+    border-top-color: #ffffff;
+  }
+}
+
+// =========================================
+// RESPONSIVE DEACTIVATION MODAL
+// =========================================
+
+@media (max-width: 480px) {
+  .deactivate-modal {
+    max-width: 100%;
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+
+      .button {
+        flex: 1;
+        min-height: 42px;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  .deactivation-warning {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .deactivate-modal {
+    .modal-footer {
+      .button {
+        flex-basis: 100%;
+      }
+    }
+  }
+}

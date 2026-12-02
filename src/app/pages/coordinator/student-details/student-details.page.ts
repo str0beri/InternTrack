@@ -243,17 +243,130 @@ export class StudentDetailsPage implements OnInit {
     return this.student?.account_status === 'active';
   }
 
-  readonly canDeactivateAccount = false;
+  get canDeactivateAccount(): boolean {
+    return this.student?.account_status === 'active'
+      && !this.isLoading
+      && !this.deactivatingAccount
+      && !this.savingAcademicInfo
+      && !this.savingAssignment
+      && !this.downloadingDTR;
+  }
+
+  // =========================================
+  // ACCOUNT DEACTIVATION
+  // =========================================
+
+  openDeactivateModal(): void {
+    if (!this.canDeactivateAccount || this.hasOpenModal) {
+      return;
+    }
+
+    this.deactivationError = '';
+    this.managementMessage = '';
+    this.showDeactivateModal = true;
+
+    this.cdr.markForCheck();
+  }
+
+  closeDeactivateModal(): void {
+    if (this.deactivatingAccount) {
+      return;
+    }
+
+    this.showDeactivateModal = false;
+    this.deactivationError = '';
+
+    this.cdr.markForCheck();
+  }
+
+  async deactivateAccount(): Promise<void> {
+
+    if (
+      !this.student ||
+      !this.canDeactivateAccount ||
+      !this.showDeactivateModal
+    ) {
+      return;
+    }
+
+    this.deactivatingAccount = true;
+    this.deactivationError = '';
+    this.managementMessage = '';
+
+    this.refreshView();
+
+    try {
+
+      console.log('Starting account deactivation:', this.student.id);
+
+      const { data, error } = await this.supabase.rpc(
+        'deactivate_student_account',
+        {
+          p_student_id: this.student.id
+        }
+      );
+
+      console.log('Deactivation response:', { data, error });
+
+      if (error) {
+        throw error;
+      }
+
+      const result = data as RpcResult | null;
+
+      if (!result?.success) {
+        throw new Error(
+          result?.message ||
+          'Unable to deactivate student account.'
+        );
+      }
+
+      this.ngZone.run(() => {
+
+        if (this.student) {
+          this.student = {
+            ...this.student,
+            account_status: 'inactive'
+          };
+        }
+
+        this.showDeactivateModal = false;
+
+        this.managementMessage =
+          'Student account deactivated successfully.';
+
+      });
+
+    } catch (error) {
+
+      console.error('Account deactivation error:', error);
+
+      this.deactivationError = this.getErrorMessage(
+        error,
+        'Unable to deactivate student account. Please try again.'
+      );
+
+    } finally {
+
+      this.deactivatingAccount = false;
+
+      this.refreshView();
+
+    }
+
+  }
 
   // =========================================
   // MODAL STATE
   // =========================================
 
   showAcademicModal = false;
-
   showAssignmentModal = false;
-
   showReviewModal = false;
+  showDeactivateModal = false;
+
+  deactivatingAccount = false;
+  deactivationError = '';
 
   savingAcademicInfo = false;
 
@@ -376,11 +489,10 @@ export class StudentDetailsPage implements OnInit {
   }
 
   get hasOpenModal(): boolean {
-
     return this.showAcademicModal ||
       this.showAssignmentModal ||
-      this.showReviewModal;
-
+      this.showReviewModal ||
+      this.showDeactivateModal;
   }
 
   // =========================================
@@ -2002,7 +2114,8 @@ export class StudentDetailsPage implements OnInit {
 
     if (
       this.savingAcademicInfo ||
-      this.savingAssignment
+      this.savingAssignment   ||
+      this.deactivatingAccount
     ) {
 
       return;

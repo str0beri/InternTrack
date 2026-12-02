@@ -1229,13 +1229,15 @@
                 type="button"
                 class="button danger-button full-width"
                 [disabled]="!canDeactivateAccount"
-                title="Account deactivation is not yet available"
+                (click)="openDeactivateModal()"
               >
-
                 <ion-icon name="power-outline"></ion-icon>
 
-                Deactivate account
-
+                {{
+                  s.account_status === 'inactive'
+                    ? 'Account deactivated'
+                    : 'Deactivate account'
+                }}
               </button>
 
             </div>
@@ -1251,6 +1253,145 @@
     <!-- ========================================= -->
     <!-- EDIT ACADEMIC INFORMATION MODAL -->
     <!-- ========================================= -->
+
+    <!-- ========================================= -->
+    <!-- ACCOUNT DEACTIVATION MODAL -->
+    <!-- ========================================= -->
+
+    <div
+      class="modal-overlay"
+      *ngIf="showDeactivateModal"
+      (keydown.escape)="closeDeactivateModal()"
+    >
+      <section
+        class="management-modal deactivate-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="deactivate-modal-title"
+        aria-describedby="deactivate-modal-description"
+        [attr.aria-busy]="deactivatingAccount"
+      >
+
+        <!-- MODAL HEADER -->
+
+        <header class="modal-header">
+
+          <div class="modal-heading">
+            <h2 id="deactivate-modal-title">
+              Deactivate student account?
+            </h2>
+
+            <p id="deactivate-modal-description">
+              Restrict the student's access to InternTrack.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="modal-close-button"
+            aria-label="Close deactivation confirmation"
+            [disabled]="deactivatingAccount"
+            (click)="closeDeactivateModal()"
+          >
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+
+        </header>
+
+        <!-- MODAL BODY -->
+
+        <div class="modal-body">
+
+          <div class="modal-student-summary">
+
+            <div class="modal-student-avatar">
+              {{ getInitials(s.full_name) }}
+            </div>
+
+            <div>
+              <strong>{{ s.full_name }}</strong>
+              <span>{{ s.student_id }}</span>
+            </div>
+
+          </div>
+
+          <div class="deactivation-warning">
+
+            <p>
+              Are you sure you want to deactivate this
+              student account?
+            </p>
+
+            <p>After deactivation:</p>
+
+            <ul>
+              <li>
+                Online access to student records and
+                submissions will be restricted.
+              </li>
+
+              <li>
+                Existing attendance records, DTRs,
+                and weekly reports will be retained.
+              </li>
+
+              <li>
+                Internship assignments and assignment
+                history will remain unchanged.
+              </li>
+            </ul>
+
+          </div>
+
+          <div
+            class="deactivation-error"
+            *ngIf="deactivationError"
+            role="alert"
+          >
+            <ion-icon name="alert-circle-outline"></ion-icon>
+
+            <span>{{ deactivationError }}</span>
+          </div>
+
+        </div>
+
+        <!-- MODAL FOOTER -->
+
+        <footer class="modal-footer">
+
+          <button
+            type="button"
+            class="button secondary-button"
+            [disabled]="deactivatingAccount"
+            (click)="closeDeactivateModal()"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            class="button danger-button confirm-deactivate-button"
+            [disabled]="deactivatingAccount"
+            (click)="deactivateAccount()"
+          >
+
+            <span
+              class="button-spinner"
+              *ngIf="deactivatingAccount"
+            ></span>
+
+            {{
+              deactivatingAccount
+                ? 'Deactivating...'
+                : 'Deactivate account'
+            }}
+
+          </button>
+
+        </footer>
+
+      </section>
+    </div>
 
     <div
       class="modal-overlay"
